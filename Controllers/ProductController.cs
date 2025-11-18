@@ -1,8 +1,14 @@
-﻿using DemoApp.Db;
+﻿using CsvHelper;
+using DemoApp.Db;
 using DemoApp.Dto;
 using DemoApp.Models;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Driver;
+using SharpCompress.Common;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 
 namespace DemoApp.Controllers
 {
@@ -64,6 +70,31 @@ namespace DemoApp.Controllers
             }
         }
 
+        [HttpPost("Bulk")]
+        public async Task<IActionResult> BulkPost()
+        {
+            try
+            {
+                using (var reader = new StreamReader(@"C:\MyThing\web-dev\DemoApp\Files\products.csv"))
+                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+                {
+                    var records = csv.GetRecords<ProductsCSV>().ToList();
+                    var products = records.Select((r) => new Product
+                    {
+                        ProductName = r.ProductName,
+                        ProductCode = r.ProductCode,
+                        Price = double.Parse(r.Price)
+                    }).ToList();
+
+                    await _dbContext.Products.InsertManyAsync(products);
+                    return Ok(products);
+                }
+            }
+            catch (Exception ex) {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(string id, [FromBody] ProductRequestModel model)
         {
@@ -92,6 +123,22 @@ namespace DemoApp.Controllers
             }
         }
 
+        [HttpPut("Bulk")]
+        public async Task<IActionResult> BulkPut()
+        {
+            try
+            {
+                var filter = Builders<Product>.Filter.Gte(p => p.Price, 30);
+                var update = Builders<Product>.Update.Set(p => p.Price, 30);
+
+                var res = await _dbContext.Products.UpdateManyAsync(filter, update);
+                return Ok(res);
+            } catch(Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(string id)
         {
@@ -99,6 +146,21 @@ namespace DemoApp.Controllers
             {
                 var filter = Builders<Product>.Filter.Eq(p => p.Id, id);
                 var res = await _dbContext.Products.FindOneAndDeleteAsync(filter);
+                return Ok(res);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+        
+        [HttpDelete("Bulk")]
+        public async Task<IActionResult> BulkDelete()
+        {
+            try
+            {
+                var filter = Builders<Product>.Filter.Eq(p => p.Price, 30);
+                var res = await _dbContext.Products.DeleteManyAsync(filter);
                 return Ok(res);
             }
             catch (Exception ex)
