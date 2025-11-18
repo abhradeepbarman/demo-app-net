@@ -1,0 +1,17 @@
+﻿using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+
+namespace DemoApp.Models
+{
+    public class Product
+    {
+        [BsonId, BsonRepresentation(BsonType.ObjectId)]
+        public string? Id { get; set; }
+        [BsonElement("product_code"), BsonRepresentation(BsonType.String)]
+        public string ProductCode { get; set; } = null!;
+        [BsonElement("product_name"), BsonRepresentation(BsonType.String)]
+        public string ProductName { get; set; } = null!;
+        [BsonElement("price"), BsonRepresentation(BsonType.Double)]
+        public double Price { get; set; }
+    }
+}
