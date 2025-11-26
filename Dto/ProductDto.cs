@@ -7,6 +7,17 @@ namespace DemoApp.Dto
         public string ProductCode { get; set; } = null!;
         public string ProductName { get; set; } = null!;
         public double Price { get; set; }
+        public string UserId { get; set; } = null!;
+    }
+
+    public class ProductResponseModel
+    {
+        public string ProductCode { get; set; } = null!;
+        public string ProductName { get; set; } = null!;
+        public double Price { get; set; }
+        public string UserName { get; set; } = null!;
+        public string UserEmail { get; set; } = null!;
+        public string UserAddress { get; set; } = null!;
     }
 
     public class ProductsCSV
